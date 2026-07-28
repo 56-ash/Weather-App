@@ -13,7 +13,15 @@ body {
   min-height: 100vh;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(120deg, #89f7fe, #66a6ff);
+  background: linear-gradient(120deg, #89f7fe, #66a6ff, #89f7fe);
+  background-size: 200% 200%;
+  animation: bgShift 12s ease infinite;
+}
+
+@keyframes bgShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 /* Container */
@@ -21,6 +29,7 @@ body {
   flex-grow: 1;
   width: 100%;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
@@ -49,6 +58,104 @@ h2 {
   overflow: hidden;
   padding: 2rem;
   text-align: center;
+  animation: widgetIn 0.6s ease;
+}
+
+.widget.widget-updated {
+  animation: widgetPulse 0.5s ease;
+}
+
+@keyframes widgetIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes widgetPulse {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+/* Animated weather scene sits behind the widget content */
+.weather-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: background 0.8s ease;
+}
+
+.weather-scene.scene-clear {
+  background: linear-gradient(135deg, #47bbff, #2b32b2);
+}
+.weather-scene.scene-cloudy {
+  background: linear-gradient(135deg, #6c7a89, #45526e);
+}
+.weather-scene.scene-rain {
+  background: linear-gradient(135deg, #37474f, #263238);
+}
+.weather-scene.scene-storm {
+  background: linear-gradient(135deg, #263238, #0f1417);
+}
+.weather-scene.scene-snow {
+  background: linear-gradient(135deg, #8fb3c9, #5c7a91);
+}
+
+.sun {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ffd45e;
+  box-shadow: 0 0 30px 10px rgba(255, 212, 94, 0.5);
+  animation: sunPulse 4s ease-in-out infinite;
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+.cloud {
+  position: absolute;
+  left: -160px;
+  fill: #ffffff;
+  animation-name: drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes drift {
+  from { left: -160px; }
+  to { left: 110%; }
+}
+
+.rain-drop {
+  position: absolute;
+  top: -10px;
+  width: 2px;
+  height: 14px;
+  background: #bcd7f0;
+  border-radius: 2px;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(320px); opacity: 0.2; }
+}
+
+/* Everything above the scene needs to sit on top of it */
+.weatherLocation,
+.icon-and-weatherInfo,
+.place,
+.date {
+  position: relative;
+  z-index: 1;
 }
 
 /* Search Form */
@@ -69,11 +176,13 @@ h2 {
   padding: 0 20px;
   font-size: 16px;
   text-align: center;
+  transition: box-shadow 0.25s ease, transform 0.15s ease;
 }
 
 .input-field:focus {
   outline: none;
-  box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  transform: scale(1.02);
 }
 
 .search-button {
@@ -86,11 +195,16 @@ h2 {
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.3s ease, transform 0.15s ease;
 }
 
 .search-button:hover {
   background: #333;
+  transform: translateY(-2px);
+}
+
+.search-button:active {
+  transform: translateY(0) scale(0.97);
 }
 
 /* Weather Display */
@@ -106,6 +220,14 @@ h2 {
   font-size: 100px;
   color: #fff;
   margin-bottom: 20px;
+  transition: transform 0.3s ease;
+  display: inline-block;
+  animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 .temperature {
@@ -132,6 +254,19 @@ h2 {
   font-size: 18px;
   color: #f0f0f0;
   margin-top: 10px;
+}
+
+/* Respect users who'd rather not see motion */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .widget,
+  .widget.widget-updated,
+  .cloud,
+  .rain-drop,
+  .sun,
+  .weatherIcon i {
+    animation: none !important;
+  }
 }
 
 /* Responsive */
